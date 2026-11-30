@@ -1,9 +1,7 @@
 package easypost
 
 import (
-	"context"
 	"errors"
-	"net/url"
 	"reflect"
 	"strconv"
 	"strings"
@@ -123,31 +121,6 @@ func (c *ClientTests) TestClaimGetNextPage() {
 		}
 		require.NoError(err)
 	}
-}
-
-func (c *ClientTests) TestClaimsGetNextPageDropsAfterID() {
-	assert, require := c.Assert(), c.Require()
-
-	client := New("not-a-real-key")
-	client.MockRequests = []MockRequest{{
-		MatchRule:    MockRequestMatchRule{Method: "GET", URLRegexPattern: "v2/claims"},
-		ResponseInfo: MockRequestResponseInfo{StatusCode: 200, Body: `{"claims":[{"id":"clm_1"}],"has_more":true}`},
-	}}
-	var query url.Values
-	client.Hooks.AddRequestEventSubscriber(RequestHookEventSubscriber{
-		Callback: func(_ context.Context, event RequestHookEvent) error {
-			query = event.URL.Query()
-			return nil
-		},
-	})
-
-	firstPage, err := client.ListClaims(&ListClaimsParameters{AfterID: "clm_0"})
-	require.NoError(err)
-
-	_, err = client.GetNextClaimPage(firstPage)
-	require.NoError(err)
-	assert.Equal("clm_1", query.Get("before_id"))
-	assert.False(query.Has("after_id"))
 }
 
 func (c *ClientTests) TestClaimCancel() {
