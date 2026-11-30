@@ -4,6 +4,7 @@
 
 - Fixes `GetNextShipmentPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call (thanks @pcbeingused33)
 - Fixes `GetNextEventPage`, `GetNextInsurancePage`, `GetNextPickupPage`, `GetNextRefundPage` and `GetNextScanFormPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call
+- Fixes `GetNextClaimPage` sending both `before_id` and `after_id` when the original list call used `AfterID`
 
 ## v6.0.1 (2026-11-25)
 

@@ -124,12 +124,13 @@ func (c *Client) GetNextClaimPageWithPageSizeWithContext(ctx context.Context, co
 	if err != nil {
 		return
 	}
-	claimParams := &collection.Parameters
+	claimParams := collection.Parameters
 	claimParams.BeforeID = params.BeforeID
+	claimParams.AfterID = ""
 	if pageSize > 0 {
 		claimParams.PageSize = pageSize
 	}
-	return c.ListClaimsWithContext(ctx, claimParams)
+	return c.ListClaimsWithContext(ctx, &claimParams)
 }
 
 // GetClaim returns the Claim object with the given ID or reference.
