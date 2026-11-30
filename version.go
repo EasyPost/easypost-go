@@ -1,3 +1,3 @@
 package easypost
 
-const Version = "6.0.1"
+const Version = "6.0.2"

@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Next Release
+## v6.0.2 (2026-11-30)
 
 - Fixes `GetNextShipmentPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call (thanks @pcbeingused33)
 - Fixes `GetNextEventPage`, `GetNextInsurancePage`, `GetNextPickupPage`, `GetNextRefundPage` and `GetNextScanFormPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call
