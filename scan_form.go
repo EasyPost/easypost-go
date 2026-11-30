@@ -27,7 +27,9 @@ type scanFormRequest struct {
 
 // ListScanFormsResult holds the results from the list scan forms API.
 type ListScanFormsResult struct {
-	ScanForms []*ScanForm `json:"scan_forms,omitempty" url:"scan_forms,omitempty"`
+	ScanForms     []*ScanForm `json:"scan_forms,omitempty" url:"scan_forms,omitempty"`
+	StartDateTime *DateTime   `json:"-"`
+	EndDateTime   *DateTime   `json:"-"`
 	PaginatedCollection
 }
 
@@ -65,6 +67,11 @@ func (c *Client) ListScanForms(opts *ListOptions) (out *ListScanFormsResult, err
 // allows specifying a context that can interrupt the request.
 func (c *Client) ListScanFormsWithContext(ctx context.Context, opts *ListOptions) (out *ListScanFormsResult, err error) {
 	err = c.do(ctx, http.MethodGet, "scan_forms", opts, &out)
+	// Store the original query parameters for reuse when getting the next page
+	if err == nil && out != nil && opts != nil {
+		out.StartDateTime = opts.StartDateTime
+		out.EndDateTime = opts.EndDateTime
+	}
 	return
 }
 
@@ -96,6 +103,8 @@ func (c *Client) GetNextScanFormPageWithPageSizeWithContext(ctx context.Context,
 	if err != nil {
 		return
 	}
+	params.StartDateTime = collection.StartDateTime
+	params.EndDateTime = collection.EndDateTime
 	return c.ListScanFormsWithContext(ctx, params)
 }
 

@@ -43,7 +43,9 @@ type userRequest struct {
 }
 
 type ListChildUsersResult struct {
-	Children []*User `json:"children,omitempty" url:"children,omitempty"`
+	Children      []*User   `json:"children,omitempty" url:"children,omitempty"`
+	StartDateTime *DateTime `json:"-"`
+	EndDateTime   *DateTime `json:"-"`
 	PaginatedCollection
 }
 
@@ -126,6 +128,11 @@ func (c *Client) ListChildUsers(opts *ListOptions) (out *ListChildUsersResult, e
 // specifying a context that can interrupt the request.
 func (c *Client) ListChildUsersWithContext(ctx context.Context, opts *ListOptions) (out *ListChildUsersResult, err error) {
 	err = c.do(ctx, http.MethodGet, "users/children", opts, &out)
+	// Store the original query parameters for reuse when getting the next page
+	if err == nil && out != nil && opts != nil {
+		out.StartDateTime = opts.StartDateTime
+		out.EndDateTime = opts.EndDateTime
+	}
 	return
 }
 
@@ -157,6 +164,8 @@ func (c *Client) GetNextChildUserPageWithPageSizeWithContext(ctx context.Context
 	if err != nil {
 		return
 	}
+	params.StartDateTime = collection.StartDateTime
+	params.EndDateTime = collection.EndDateTime
 	return c.ListChildUsersWithContext(ctx, params)
 }
 

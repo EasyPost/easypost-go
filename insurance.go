@@ -35,7 +35,9 @@ type createInsuranceRequest struct {
 
 // ListInsurancesResult holds the results from the list insurances API.
 type ListInsurancesResult struct {
-	Insurances []*Insurance `json:"insurances,omitempty" url:"insurances,omitempty"`
+	Insurances    []*Insurance `json:"insurances,omitempty" url:"insurances,omitempty"`
+	StartDateTime *DateTime    `json:"-"`
+	EndDateTime   *DateTime    `json:"-"`
 	PaginatedCollection
 }
 
@@ -75,6 +77,11 @@ func (c *Client) ListInsurances(opts *ListOptions) (out *ListInsurancesResult, e
 // allows specifying a context that can interrupt the request.
 func (c *Client) ListInsurancesWithContext(ctx context.Context, opts *ListOptions) (out *ListInsurancesResult, err error) {
 	err = c.do(ctx, http.MethodGet, "insurances", opts, &out)
+	// Store the original query parameters for reuse when getting the next page
+	if err == nil && out != nil && opts != nil {
+		out.StartDateTime = opts.StartDateTime
+		out.EndDateTime = opts.EndDateTime
+	}
 	return
 }
 
@@ -106,6 +113,8 @@ func (c *Client) GetNextInsurancePageWithPageSizeWithContext(ctx context.Context
 	if err != nil {
 		return
 	}
+	params.StartDateTime = collection.StartDateTime
+	params.EndDateTime = collection.EndDateTime
 	return c.ListInsurancesWithContext(ctx, params)
 }
 

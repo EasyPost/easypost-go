@@ -3,6 +3,7 @@
 ## Next Release
 
 - Fixes `GetNextShipmentPage` and `GetNextReportPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call
+- Fixes `GetNextAddressPage`, `GetNextChildUserPage`, `GetNextEventPage`, `GetNextInsurancePage`, `GetNextPickupPage`, `GetNextReferralCustomerPage`, `GetNextRefundPage` and `GetNextScanFormPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call
 
 ## v6.0.1 (2026-11-25)
 

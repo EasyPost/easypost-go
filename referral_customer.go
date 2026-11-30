@@ -21,6 +21,8 @@ type ReferralCustomer struct {
 // ListReferralCustomersResult holds the results from the list referral customers API call.
 type ListReferralCustomersResult struct {
 	ReferralCustomers []*ReferralCustomer `json:"referral_customers,omitempty" url:"referral_customers,omitempty"`
+	StartDateTime     *DateTime           `json:"-"`
+	EndDateTime       *DateTime           `json:"-"`
 	PaginatedCollection
 }
 
@@ -72,6 +74,11 @@ func (c *Client) ListReferralCustomers(opts *ListOptions) (out *ListReferralCust
 // allows specifying a context that can interrupt the request.
 func (c *Client) ListReferralCustomersWithContext(ctx context.Context, opts *ListOptions) (out *ListReferralCustomersResult, err error) {
 	err = c.do(ctx, http.MethodGet, "referral_customers", opts, &out)
+	// Store the original query parameters for reuse when getting the next page
+	if err == nil && out != nil && opts != nil {
+		out.StartDateTime = opts.StartDateTime
+		out.EndDateTime = opts.EndDateTime
+	}
 	return
 }
 
@@ -103,6 +110,8 @@ func (c *Client) GetNextReferralCustomerPageWithPageSizeWithContext(ctx context.
 	if err != nil {
 		return
 	}
+	params.StartDateTime = collection.StartDateTime
+	params.EndDateTime = collection.EndDateTime
 	return c.ListReferralCustomersWithContext(ctx, params)
 }
 

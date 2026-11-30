@@ -81,7 +81,9 @@ type AddressVerifyResponse struct {
 
 // ListAddressResult holds the results from the list addresses API.
 type ListAddressResult struct {
-	Addresses []*Address `json:"addresses,omitempty" url:"addresses,omitempty"`
+	Addresses     []*Address `json:"addresses,omitempty" url:"addresses,omitempty"`
+	StartDateTime *DateTime  `json:"-"`
+	EndDateTime   *DateTime  `json:"-"`
 	PaginatedCollection
 }
 
@@ -128,6 +130,11 @@ func (c *Client) ListAddresses(opts *ListOptions) (out *ListAddressResult, err e
 // allows specifying a context that can interrupt the request.
 func (c *Client) ListAddressesWithContext(ctx context.Context, opts *ListOptions) (out *ListAddressResult, err error) {
 	err = c.do(ctx, http.MethodGet, "addresses", opts, &out)
+	// Store the original query parameters for reuse when getting the next page
+	if err == nil && out != nil && opts != nil {
+		out.StartDateTime = opts.StartDateTime
+		out.EndDateTime = opts.EndDateTime
+	}
 	return
 }
 
@@ -159,6 +166,8 @@ func (c *Client) GetNextAddressPageWithPageSizeWithContext(ctx context.Context, 
 	if err != nil {
 		return
 	}
+	params.StartDateTime = collection.StartDateTime
+	params.EndDateTime = collection.EndDateTime
 	return c.ListAddressesWithContext(ctx, params)
 }
 
