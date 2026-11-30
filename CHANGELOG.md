@@ -1,8 +1,14 @@
 # CHANGELOG
 
+## v6.0.2 (2026-11-30)
+
+- Fixes `GetNextShipmentPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call (thanks @pcbeingused33)
+- Fixes `GetNextEventPage`, `GetNextInsurancePage`, `GetNextPickupPage`, `GetNextRefundPage` and `GetNextScanFormPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call
+- Fixes `GetNextClaimPage` sending both `before_id` and `after_id` when the original list call used `AfterID`
+
 ## v6.0.1 (2026-11-25)
 
-- Fixes `ListClaims` and `ListShipments` panicking with a nil pointer dereference when called with `nil` options (thanks @pcbeingused333)
+- Fixes `ListClaims` and `ListShipments` panicking with a nil pointer dereference when called with `nil` options (thanks @pcbeingused33)
 - Fixes `UpdateWebhook` panicking with a nil pointer dereference when called with `nil` options
 
 ## v6.0.0 (2026-11-17)
@@ -20,7 +26,7 @@ See our [Upgrade Guide](UPGRADE_GUIDE.md#upgrading-from-5x-to-60) for more detai
   - Variables: `ApiDidNotReturnErrorDetails`, `ApiErrorDetailsParsingError`, `JsonDeserializationErrorMessage`, `JsonNoDataErrorMessage`, `JsonSerializationErrorMessage`, `NoUserFoundForId`
   - Struct fields: `BetaPaymentRefund.PaymentLogId`, `Claim.InsuranceId`, `Claim.ShipmentId`, `CustomerPortalAccountLinkParameters.UserId/RefreshUrl/ReturnUrl`, `EmbeddablesSession.SessionId`, `EmbeddablesSessionParameters.UserId`, `MandateData.IpAddress`, `MockRequestMatchRule.UrlRegexPattern`, `RequestHookEvent.Id/Url`, `ResponseHookEvent.HttpStatus/Id/Url`, `TaxIdentifier.TaxId/TaxIdType`
 - Upgrades golangci-lint to v2
-- BREAKING: Changes `ShipmentOptions.Machinable` from `bool` to `*bool` so an explicit `false` is sent; callers use `easypost.BoolPtr(...)`. Previously `false` was dropped and most USPS paths rated the parcel as machinable (closes #297, thanks @pcbeingused333)
+- BREAKING: Changes `ShipmentOptions.Machinable` from `bool` to `*bool` so an explicit `false` is sent; callers use `easypost.BoolPtr(...)`. Previously `false` was dropped and most USPS paths rated the parcel as machinable (closes #297, thanks @pcbeingused33)
 - Fixes `BetaRefundByAmount` and `BetaRefundByPaymentLog` failing to decode a successful response
 - Fixes `BetaAddPaymentMethod` failing to decode a successful response
 - Fixes `AddReferralCustomerBankAccountFromStripe` sending `mandata_data` instead of `mandate_data`

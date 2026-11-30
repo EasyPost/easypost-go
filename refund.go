@@ -18,7 +18,9 @@ type Refund struct {
 }
 
 type ListRefundResult struct {
-	Refunds []*Refund `json:"refunds,omitempty" url:"refunds,omitempty"`
+	Refunds       []*Refund `json:"refunds,omitempty" url:"refunds,omitempty"`
+	StartDateTime *DateTime `json:"-"`
+	EndDateTime   *DateTime `json:"-"`
 	PaginatedCollection
 }
 
@@ -44,6 +46,11 @@ func (c *Client) ListRefunds(opts *ListOptions) (out *ListRefundResult, err erro
 // allows specifying a context that can interrupt the request.
 func (c *Client) ListRefundsWithContext(ctx context.Context, opts *ListOptions) (out *ListRefundResult, err error) {
 	err = c.do(ctx, http.MethodGet, "refunds", opts, &out)
+	// Store the original query parameters for reuse when getting the next page
+	if err == nil && out != nil && opts != nil {
+		out.StartDateTime = opts.StartDateTime
+		out.EndDateTime = opts.EndDateTime
+	}
 	return
 }
 
@@ -75,6 +82,8 @@ func (c *Client) GetNextRefundPageWithPageSizeWithContext(ctx context.Context, c
 	if err != nil {
 		return
 	}
+	params.StartDateTime = collection.StartDateTime
+	params.EndDateTime = collection.EndDateTime
 	return c.ListRefundsWithContext(ctx, params)
 }
 

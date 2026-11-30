@@ -44,7 +44,9 @@ type Pickup struct {
 
 // ListPickupResult holds the results from the list Pickup API.
 type ListPickupResult struct {
-	Pickups []*Pickup `json:"pickups,omitempty" url:"pickups,omitempty"`
+	Pickups       []*Pickup `json:"pickups,omitempty" url:"pickups,omitempty"`
+	StartDateTime *DateTime `json:"-"`
+	EndDateTime   *DateTime `json:"-"`
 	PaginatedCollection
 }
 
@@ -148,6 +150,11 @@ func (c *Client) ListPickups(opts *ListOptions) (out *ListPickupResult, err erro
 // allows specifying a context that can interrupt the request.
 func (c *Client) ListPickupsWithContext(ctx context.Context, opts *ListOptions) (out *ListPickupResult, err error) {
 	err = c.do(ctx, http.MethodGet, "pickups", opts, &out)
+	// Store the original query parameters for reuse when getting the next page
+	if err == nil && out != nil && opts != nil {
+		out.StartDateTime = opts.StartDateTime
+		out.EndDateTime = opts.EndDateTime
+	}
 	return
 }
 
@@ -179,5 +186,7 @@ func (c *Client) GetNextPickupPageWithPageSizeWithContext(ctx context.Context, c
 	if err != nil {
 		return
 	}
+	params.StartDateTime = collection.StartDateTime
+	params.EndDateTime = collection.EndDateTime
 	return c.ListPickupsWithContext(ctx, params)
 }

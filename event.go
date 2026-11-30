@@ -52,7 +52,9 @@ type EventPayload struct {
 
 // ListEventsResult holds the results from the list events API.
 type ListEventsResult struct {
-	Events []*Event `json:"events,omitempty" url:"events,omitempty"`
+	Events        []*Event  `json:"events,omitempty" url:"events,omitempty"`
+	StartDateTime *DateTime `json:"-"`
+	EndDateTime   *DateTime `json:"-"`
 	PaginatedCollection
 }
 
@@ -113,6 +115,11 @@ func (c *Client) ListEvents(opts *ListOptions) (out *ListEventsResult, err error
 // allows specifying a context that can interrupt the request.
 func (c *Client) ListEventsWithContext(ctx context.Context, opts *ListOptions) (out *ListEventsResult, err error) {
 	err = c.do(ctx, http.MethodGet, "events", opts, &out)
+	// Store the original query parameters for reuse when getting the next page
+	if err == nil && out != nil && opts != nil {
+		out.StartDateTime = opts.StartDateTime
+		out.EndDateTime = opts.EndDateTime
+	}
 	return
 }
 
@@ -144,6 +151,8 @@ func (c *Client) GetNextEventPageWithPageSizeWithContext(ctx context.Context, co
 	if err != nil {
 		return
 	}
+	params.StartDateTime = collection.StartDateTime
+	params.EndDateTime = collection.EndDateTime
 	return c.ListEventsWithContext(ctx, params)
 }
 
