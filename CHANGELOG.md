@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fixes requests overwriting the `Timeout` of `http.DefaultClient` or of the `*http.Client` set on `Client.Client`
+- Fixes `LowestStatelessRate`, `LowestStatelessRateWithCarrier` and `LowestStatelessRateWithCarrierAndService` returning a more expensive rate when several stateless rates share the same carrier and service
 
 ## v6.0.2 (2026-11-30)
 
