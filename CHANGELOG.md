@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- Fixes requests overwriting the `Timeout` of `http.DefaultClient` or of the `*http.Client` set on `Client.Client`
+
 ## v6.0.2 (2026-11-30)
 
 - Fixes `GetNextShipmentPage` dropping the `StartDateTime` and `EndDateTime` filters of the original list call (thanks @pcbeingused33)

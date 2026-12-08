@@ -91,8 +91,10 @@ func (c *Client) client() *http.Client {
 	if client == nil {
 		client = http.DefaultClient
 	}
-	client.Timeout = c.timeout()
-	return client
+	// Copy so the timeout isn't written to http.DefaultClient or the caller's client.
+	clone := *client
+	clone.Timeout = c.timeout()
+	return &clone
 }
 
 func (c *Client) setParameters(req *http.Request, params interface{}) error {
