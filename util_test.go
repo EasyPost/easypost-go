@@ -21,6 +21,7 @@ func (c *ClientTests) TestBoolPointer() {
 	assert.Equal(boolPointer, true)
 }
 
+// Possible if multiple carrier accounts for the same carrier are used in one rating call
 func TestLowestStatelessRateSameCarrierAndService(t *testing.T) {
 	client := &Client{}
 	rates := []*StatelessRate{
