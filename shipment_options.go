@@ -23,6 +23,7 @@ type ShipmentOptions struct {
 	CODAmount                   string                 `json:"cod_amount,omitempty" url:"cod_amount,omitempty"`
 	CODMethod                   string                 `json:"cod_method,omitempty" url:"cod_method,omitempty"`
 	CODAddressID                string                 `json:"cod_address_id,omitempty" url:"cod_address_id,omitempty"`
+	CommerceType                string                 `json:"commerce_type,omitempty" url:"commerce_type,omitempty"`
 	CommercialInvoiceSignature  string                 `json:"commercial_invoice_signature,omitempty" url:"commercial_invoice_signature,omitempty"`
 	CommercialInvoiceLetterhead string                 `json:"commercial_invoice_letterhead,omitempty" url:"commercial_invoice_letterhead,omitempty"`
 	ContentDescription          string                 `json:"content_description,omitempty" url:"content_description,omitempty"`
