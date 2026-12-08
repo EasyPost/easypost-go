@@ -157,10 +157,10 @@ func (c *Client) lowestObjectRate(rates []*Rate, carriers []string, services []s
 
 // lowestStatelessRate returns the lowest stateless rate from the given list of stateless rates.
 func (c *Client) lowestStatelessRate(rates []*StatelessRate, carriers []string, services []string) (out StatelessRate, err error) {
-	filterRates := make([]*MinifiedRate, 0)
-	for _, rate := range rates {
+	filterRates := make([]*MinifiedRate, 0, len(rates))
+	for i, rate := range rates {
 		filterRates = append(filterRates, &MinifiedRate{
-			ID:      "",
+			ID:      strconv.Itoa(i),
 			Service: rate.Service,
 			Carrier: rate.Carrier,
 			Rate:    rate.Rate,
@@ -169,11 +169,8 @@ func (c *Client) lowestStatelessRate(rates []*StatelessRate, carriers []string, 
 
 	lowestRate, err := c.lowestRate(filterRates, carriers, services)
 	if err == nil {
-		for _, rate := range rates {
-			// no ID to compare, so compare carrier and service
-			if rate.Carrier == lowestRate.Carrier && rate.Service == lowestRate.Service {
-				return *rate, nil
-			}
+		if idx, convErr := strconv.Atoi(lowestRate.ID); convErr == nil && idx >= 0 && idx < len(rates) {
+			return *rates[idx], nil
 		}
 	}
 	return
