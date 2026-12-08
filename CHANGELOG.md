@@ -1,7 +1,8 @@
 # CHANGELOG
 
-## Unreleased
+## v6.1.0 (2026-12-08)
 
+- Adds `CommerceType` to `ShipmentOptions` (`commerce_type`: `B2B`, `B2C`, `C2B` or `C2C`) for the [EU regulatory updates](https://docs.easypost.com/guides/eu-regulatory-updates-guide)
 - Fixes requests overwriting the `Timeout` of `http.DefaultClient` or of the `*http.Client` set on `Client.Client`
 - Fixes `LowestStatelessRate`, `LowestStatelessRateWithCarrier` and `LowestStatelessRateWithCarrierAndService` returning a more expensive rate when several stateless rates share the same carrier and service
 
