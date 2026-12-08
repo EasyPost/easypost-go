@@ -2,6 +2,10 @@ package easypost
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -17,6 +21,30 @@ func (c *ClientTests) TestCreateClient() {
 		},
 	)
 	require.Error(err) // Throw an error when no API key present
+}
+
+func (c *ClientTests) TestHTTPClientNotMutated() {
+	assert, require := c.Assert(), c.Require()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+	baseURL, err := url.Parse(server.URL + "/v2/")
+	require.NoError(err)
+
+	defaultClientTimeout := http.DefaultClient.Timeout
+	client := New("key")
+	client.BaseURL = baseURL
+	_, err = client.ListAddresses(&ListOptions{})
+	require.NoError(err)
+	assert.Equal(defaultClientTimeout, http.DefaultClient.Timeout)
+
+	httpClient := &http.Client{Timeout: 5 * time.Second}
+	client.Client = httpClient
+	_, err = client.ListAddresses(&ListOptions{})
+	require.NoError(err)
+	assert.Equal(5*time.Second, httpClient.Timeout)
 }
 
 func (c *ClientTests) TestHooks() {
