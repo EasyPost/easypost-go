@@ -121,3 +121,46 @@ func (c *ClientTests) TestGetPaymentMethodInfoByObjectType() {
 	err := client.DeletePaymentMethod(PrimaryPaymentMethodPriority)
 	require.NoError(err)
 }
+
+func (c *ClientTests) TestDeletePaymentMethodReturnsLookupError() {
+	mockRequests := []MockRequest{
+		{
+			MatchRule: MockRequestMatchRule{
+				Method:          "GET",
+				URLRegexPattern: "v2\\/payment_methods$",
+			},
+			ResponseInfo: MockRequestResponseInfo{
+				StatusCode: 200,
+				Body:       `{"id": "summary_123", "primary_payment_method": {"id": "pm_123", "object": "CreditCard"}}`,
+			},
+		},
+	}
+
+	client := c.MockClient(mockRequests)
+	require := c.Require()
+
+	// no secondary payment method is set up: must return an error instead of panicking
+	err := client.DeletePaymentMethod(SecondaryPaymentMethodPriority)
+	require.Error(err)
+}
+
+func (c *ClientTests) TestFundWalletReturnsLookupError() {
+	mockRequests := []MockRequest{
+		{
+			MatchRule: MockRequestMatchRule{
+				Method:          "GET",
+				URLRegexPattern: "v2\\/payment_methods$",
+			},
+			ResponseInfo: MockRequestResponseInfo{
+				StatusCode: 200,
+				Body:       `{"id": "summary_123", "primary_payment_method": {"id": "pm_123", "object": "CreditCard"}}`,
+			},
+		},
+	}
+
+	client := c.MockClient(mockRequests)
+	require := c.Require()
+
+	err := client.FundWallet("2000", SecondaryPaymentMethodPriority)
+	require.Error(err)
+}

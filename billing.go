@@ -13,8 +13,14 @@ func (c *Client) DeletePaymentMethod(priority PaymentMethodPriority) (err error)
 // DeletePaymentMethodWithContext performs the same as DeletePaymentMethod, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) DeletePaymentMethodWithContext(ctx context.Context, priority PaymentMethodPriority) (err error) {
-	paymentMethodObject, _ := c.getPaymentMethodByPriority(priority)
-	endpoint, _ := c.getPaymentMethodEndpoint(paymentMethodObject)
+	paymentMethodObject, err := c.getPaymentMethodByPriority(priority)
+	if err != nil {
+		return err
+	}
+	endpoint, err := c.getPaymentMethodEndpoint(paymentMethodObject)
+	if err != nil {
+		return err
+	}
 	return c.do(ctx, http.MethodDelete, endpoint+"/"+paymentMethodObject.ID, nil, nil)
 }
 
@@ -26,8 +32,14 @@ func (c *Client) FundWallet(amount string, priority PaymentMethodPriority) (err 
 // FundWalletWithContext performs the same as FundWallet, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) FundWalletWithContext(ctx context.Context, amount string, priority PaymentMethodPriority) (err error) {
-	paymentMethod, _ := c.getPaymentMethodByPriority(priority)
-	endpoint, _ := c.getPaymentMethodEndpoint(paymentMethod)
+	paymentMethod, err := c.getPaymentMethodByPriority(priority)
+	if err != nil {
+		return err
+	}
+	endpoint, err := c.getPaymentMethodEndpoint(paymentMethod)
+	if err != nil {
+		return err
+	}
 
 	wrappedParams := map[string]interface{}{
 		"amount": amount,
@@ -47,8 +59,11 @@ func (c *Client) RetrievePaymentMethods() (out *PaymentMethod, err error) {
 // allows specifying a context that can interrupt the request.
 func (c *Client) RetrievePaymentMethodsWithContext(ctx context.Context) (out *PaymentMethod, err error) {
 	err = c.do(ctx, http.MethodGet, "payment_methods", nil, &out)
+	if err != nil {
+		return out, err
+	}
 
-	if out.ID == "" {
+	if out == nil || out.ID == "" {
 		return out, newInvalidObjectError(NoPaymentMethods)
 	}
 
