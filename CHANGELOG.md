@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Next Release
+
+- Fixes `DeletePaymentMethod` and `FundWallet` panicking with a nil pointer dereference instead of returning the error when the payment method lookup fails
+
 ## v6.1.1 (2026-12-09)
 
 - Fixes `LowestSmartrate` returning "No rates found matching the given filters" instead of the API error when fetching smartrates fails
