@@ -455,7 +455,7 @@ func BuildErrorFromResponse(response *http.Response) error {
 	if readErr == nil && json.Unmarshal(buf, &tmpError) == nil {
 		// extract the details from the temporary object (top-level Error class) and store them in the APIError object
 		if tmpError.Error != nil {
-			parsed = true
+			parsed = tmpError.Error.Code != "" || tmpError.Error.Message != nil
 			apiError.Code = tmpError.Error.Code
 			apiError.Message = tmpError.Error.Message
 			if tmpError.Error.Errors != nil {
@@ -498,7 +498,9 @@ func BuildErrorFromResponse(response *http.Response) error {
 			apiError.Message = response.Status + ": " + readErr.Error()
 		}
 		apiError.Code = APIErrorDetailsParsingError
-		apiError.Errors = []*FieldError{}
+		if apiError.Errors == nil {
+			apiError.Errors = []*FieldError{}
+		}
 	}
 
 	// return the appropriate error type based on the status code

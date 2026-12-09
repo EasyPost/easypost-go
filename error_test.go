@@ -372,19 +372,22 @@ func (c *ClientTests) TestBuildErrorFromResponseNullBody() {
 	assert.Equal("RESPONSE.PARSE_ERROR 502 Bad Gateway", err.Error())
 }
 
-// TestBuildErrorFromResponseNoErrorObject tests that a JSON body without an `error` object falls back to the HTTP status.
+// TestBuildErrorFromResponseNoErrorObject tests that a JSON body without an `error` object
+// (or with an empty one) falls back to the HTTP status.
 func (c *ClientTests) TestBuildErrorFromResponseNoErrorObject() {
 	assert := c.Assert()
 
-	res := &http.Response{
-		StatusCode: 500,
-		Status:     "500 Internal Server Error",
-		Body:       io.NopCloser(strings.NewReader("{}")),
+	for _, body := range []string{"{}", `{"error": {}}`} {
+		res := &http.Response{
+			StatusCode: 500,
+			Status:     "500 Internal Server Error",
+			Body:       io.NopCloser(strings.NewReader(body)),
+		}
+
+		err := BuildErrorFromResponse(res)
+
+		assert.Equal("RESPONSE.PARSE_ERROR 500 Internal Server Error", err.Error(), body)
 	}
-
-	err := BuildErrorFromResponse(res)
-
-	assert.Equal("RESPONSE.PARSE_ERROR 500 Internal Server Error", err.Error())
 }
 
 // TestBuildErrorFromResponseReadError tests that a failure reading the error body is reported.
@@ -403,13 +406,21 @@ func (c *ClientTests) TestBuildErrorFromResponseReadError() {
 	assert.Equal("RESPONSE.PARSE_ERROR 500 Internal Server Error: connection reset", err.Error())
 }
 
-// TestLibraryErrorNonStringMessage tests that the underlying LibraryError of an APIError with a non-string message doesn't panic.
+// TestLibraryErrorNonStringMessage tests that the underlying LibraryError of an APIError
+// with a non-string message doesn't panic.
 func (c *ClientTests) TestLibraryErrorNonStringMessage() {
 	assert, require := c.Assert(), c.Require()
 
+	fakeErrorResponse := `{
+		"error": {
+			"code": "UNPROCESSABLE_ENTITY",
+			"message": ["Bad format", "Bad format 2"]
+		}
+	}`
+
 	res := &http.Response{
 		StatusCode: 422,
-		Body:       io.NopCloser(strings.NewReader(`{"error": {"code": "UNPROCESSABLE_ENTITY", "message": ["Bad format", "Bad format 2"]}}`)),
+		Body:       io.NopCloser(strings.NewReader(fakeErrorResponse)),
 	}
 
 	err := BuildErrorFromResponse(res)
