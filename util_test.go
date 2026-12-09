@@ -1,6 +1,9 @@
 package easypost
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -43,4 +46,21 @@ func TestLowestStatelessRateSameCarrierAndService(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "5.00", lowest.Rate)
 	assert.Equal(t, "ca_cheap", lowest.CarrierAccountID)
+}
+
+func TestLowestSmartrateReturnsAPIError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(`{"error":{"code":"APIKEY.INACTIVE","message":"This api key is no longer active."}}`))
+	}))
+	defer server.Close()
+
+	baseURL, err := url.Parse(server.URL + "/")
+	require.NoError(t, err)
+	client := &Client{APIKey: "bad_key", BaseURL: baseURL}
+
+	_, err = client.LowestSmartrate(&Shipment{ID: "shp_123"}, 3, "percentile_90")
+
+	var apiErr *UnauthorizedError
+	require.ErrorAs(t, err, &apiErr)
 }

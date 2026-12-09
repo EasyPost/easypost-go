@@ -380,7 +380,10 @@ func (c *Client) LowestShipmentRateWithCarrierAndService(shipment *Shipment, car
 
 // LowestSmartrate gets the lowest smartrate of a shipment with the specified delivery days and accuracy
 func (c *Client) LowestSmartrate(shipment *Shipment, deliveryDays int, deliveryAccuracy string) (out SmartRate, err error) {
-	smartrates, _ := c.GetShipmentSmartrates(shipment.ID)
+	smartrates, err := c.GetShipmentSmartrates(shipment.ID)
+	if err != nil {
+		return out, err
+	}
 	return c.lowestSmartRate(smartrates, deliveryDays, deliveryAccuracy)
 }
 
