@@ -3,6 +3,14 @@
 ## Next Release
 
 - Fixes `DeletePaymentMethod` and `FundWallet` panicking with a nil pointer dereference instead of returning the error when the payment method lookup fails
+- Fixes `BuildErrorFromResponse` panicking with a nil pointer dereference when an error response body is `null`
+- Fixes `LibraryError.Error` panicking when the API error message is not a string (e.g. a list of messages)
+- Fixes API errors reporting `<nil>` as the message when the response has no `error` object; they now fall back to the HTTP status text
+- Fixes a failure to read an error response body being hidden; the read error is now included in the error message
+- Fixes `DeletePaymentMethod` and `FundWallet` treating an unknown payment method type as a credit card instead of returning an error
+- Fixes `LowestShipmentRate`, `LowestOrderRate`, `LowestPickupRate` and `LowestStatelessRate` (and their `WithCarrier` and `WithCarrierAndService` variants) returning the wrong rate when a rate's price can't be parsed; they now return an `InvalidObjectError`
+- Fixes GET and DELETE requests silently dropping query parameters that can't be encoded; the encoding error is now returned
+- Fixes an invalid `MockRequestMatchRule.URLRegexPattern` silently never matching; the regex error is now returned
 
 ## v6.1.1 (2026-12-09)
 

@@ -51,7 +51,10 @@ func (c *Client) getPaymentMethodObjectType(object *PaymentMethodObject) (out Pa
 
 // getPaymentMethodEndpoint returns the associated endpoint for a PaymentMethodObject based on its type.
 func (c *Client) getPaymentMethodEndpoint(object *PaymentMethodObject) (out string, err error) {
-	paymentMethodType, _ := c.getPaymentMethodObjectType(object)
+	paymentMethodType, err := c.getPaymentMethodObjectType(object)
+	if err != nil {
+		return out, err
+	}
 	switch paymentMethodType {
 	case CreditCardPaymentType:
 		out = "credit_cards"

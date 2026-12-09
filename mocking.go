@@ -37,14 +37,17 @@ func (r *MockRequestResponseInfo) AsResponse() *http.Response {
 	}
 }
 
-func (c *Client) findMatchingMockRequest(req *http.Request) *http.Response {
+func (c *Client) findMatchingMockRequest(req *http.Request) (*http.Response, error) {
 	for _, mockReq := range c.MockRequests {
 		url := req.URL.String()
 		methodMatch := mockReq.MatchRule.Method == "" || mockReq.MatchRule.Method == req.Method
-		urlMatch, _ := regexp.MatchString(mockReq.MatchRule.URLRegexPattern, url)
+		urlMatch, err := regexp.MatchString(mockReq.MatchRule.URLRegexPattern, url)
+		if err != nil {
+			return nil, err
+		}
 		if methodMatch && urlMatch {
-			return mockReq.ResponseInfo.AsResponse()
+			return mockReq.ResponseInfo.AsResponse(), nil
 		}
 	}
-	return nil
+	return nil, nil
 }

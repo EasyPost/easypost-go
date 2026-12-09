@@ -208,3 +208,43 @@ func (c *ClientTests) TestClientMakeAPICall() {
 	firstAddress := addresses[0].(map[string]interface{})
 	assert.Equal("Address", firstAddress["object"])
 }
+
+func (c *ClientTests) TestInvalidQueryParameters() {
+	assert, require := c.Assert(), c.Require()
+
+	requested := false
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		requested = true
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+	baseURL, err := url.Parse(server.URL + "/v2/")
+	require.NoError(err)
+
+	client := New("key")
+	client.BaseURL = baseURL
+	err = client.do(context.Background(), http.MethodGet, "addresses", map[string]string{"page_size": "1"}, nil)
+	require.Error(err)
+	assert.False(requested)
+}
+
+func (c *ClientTests) TestMockRequestInvalidRegex() {
+	assert, require := c.Assert(), c.Require()
+
+	client := c.MockClient([]MockRequest{
+		{
+			MatchRule: MockRequestMatchRule{
+				Method:          "GET",
+				URLRegexPattern: "v2\\/addresses(",
+			},
+			ResponseInfo: MockRequestResponseInfo{
+				StatusCode: 200,
+				Body:       `{}`,
+			},
+		},
+	})
+
+	_, err := client.ListAddresses(&ListOptions{})
+	require.Error(err)
+	assert.Contains(err.Error(), "error parsing regexp")
+}

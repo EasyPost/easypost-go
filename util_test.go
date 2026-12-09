@@ -64,3 +64,18 @@ func TestLowestSmartrateReturnsAPIError(t *testing.T) {
 	var apiErr *UnauthorizedError
 	require.ErrorAs(t, err, &apiErr)
 }
+
+func TestLowestRateUnparseableRate(t *testing.T) {
+	client := &Client{}
+	shipment := &Shipment{
+		Rates: []*Rate{
+			{ID: "rate_invalid", Carrier: "USPS", Service: "Priority", Rate: "N/A"},
+			{ID: "rate_valid", Carrier: "USPS", Service: "Express", Rate: "5.00"},
+		},
+	}
+
+	_, err := client.LowestShipmentRate(shipment)
+
+	var invalidObjectError *InvalidObjectError
+	require.ErrorAs(t, err, &invalidObjectError)
+}
