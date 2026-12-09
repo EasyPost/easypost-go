@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v6.1.1 (2026-12-09)
+
+- Fixes `LowestSmartrate` returning "No rates found matching the given filters" instead of the API error when fetching smartrates fails
+
 ## v6.1.0 (2026-12-08)
 
 - Adds `CommerceType` to `ShipmentOptions` (`commerce_type`: `B2B`, `B2C`, `C2B` or `C2C`) for the [EU regulatory updates](https://docs.easypost.com/guides/eu-regulatory-updates-guide)
