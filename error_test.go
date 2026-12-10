@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"testing/iotest"
 )
 
 func (c *ClientTests) TestErrorInheritance() {
@@ -353,4 +354,78 @@ func (c *ClientTests) TestErrorMessageParseExtreme() {
 	for _, message := range messages {
 		assert.Contains(errorMessage, message)
 	}
+}
+
+// TestBuildErrorFromResponseNullBody tests that a `null` error body doesn't panic.
+func (c *ClientTests) TestBuildErrorFromResponseNullBody() {
+	assert := c.Assert()
+
+	res := &http.Response{
+		StatusCode: 502,
+		Status:     "502 Bad Gateway",
+		Body:       io.NopCloser(strings.NewReader("null")),
+	}
+
+	err := BuildErrorFromResponse(res)
+
+	assert.True(errors.As(err, new(*GatewayTimeoutError)))
+	assert.Equal("RESPONSE.PARSE_ERROR 502 Bad Gateway", err.Error())
+}
+
+// TestBuildErrorFromResponseNoErrorObject tests that a JSON body without an `error` object
+// (or with an empty one) falls back to the HTTP status.
+func (c *ClientTests) TestBuildErrorFromResponseNoErrorObject() {
+	assert := c.Assert()
+
+	for _, body := range []string{"{}", `{"error": {}}`} {
+		res := &http.Response{
+			StatusCode: 500,
+			Status:     "500 Internal Server Error",
+			Body:       io.NopCloser(strings.NewReader(body)),
+		}
+
+		err := BuildErrorFromResponse(res)
+
+		assert.Equal("RESPONSE.PARSE_ERROR 500 Internal Server Error", err.Error(), body)
+	}
+}
+
+// TestBuildErrorFromResponseReadError tests that a failure reading the error body is reported.
+func (c *ClientTests) TestBuildErrorFromResponseReadError() {
+	assert := c.Assert()
+
+	res := &http.Response{
+		StatusCode: 500,
+		Status:     "500 Internal Server Error",
+		Body:       io.NopCloser(iotest.ErrReader(errors.New("connection reset"))),
+	}
+
+	err := BuildErrorFromResponse(res)
+
+	assert.True(errors.As(err, new(*InternalServerError)))
+	assert.Equal("RESPONSE.PARSE_ERROR 500 Internal Server Error: connection reset", err.Error())
+}
+
+// TestLibraryErrorNonStringMessage tests that the underlying LibraryError of an APIError
+// with a non-string message doesn't panic.
+func (c *ClientTests) TestLibraryErrorNonStringMessage() {
+	assert, require := c.Assert(), c.Require()
+
+	fakeErrorResponse := `{
+		"error": {
+			"code": "UNPROCESSABLE_ENTITY",
+			"message": ["Bad format", "Bad format 2"]
+		}
+	}`
+
+	res := &http.Response{
+		StatusCode: 422,
+		Body:       io.NopCloser(strings.NewReader(fakeErrorResponse)),
+	}
+
+	err := BuildErrorFromResponse(res)
+
+	var libraryError *LibraryError
+	require.True(errors.As(err, &libraryError))
+	assert.Equal("Bad format, Bad format 2", libraryError.Error())
 }

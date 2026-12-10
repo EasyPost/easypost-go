@@ -107,7 +107,11 @@ func (c *Client) setParameters(req *http.Request, params interface{}) error {
 			values = urlValues
 		} else {
 			// Otherwise, use the query package to convert the struct
-			values, _ = query.Values(params)
+			var err error
+			values, err = query.Values(params)
+			if err != nil {
+				return err
+			}
 		}
 		req.URL.RawQuery = values.Encode()
 		return nil
@@ -176,7 +180,10 @@ func (c *Client) do(ctx context.Context, method, path string, params interface{}
 
 	if len(c.MockRequests) > 0 {
 		// If there are mock requests set, this client will ONLY make mock requests
-		res = c.findMatchingMockRequest(req)
+		res, err = c.findMatchingMockRequest(req)
+		if err != nil {
+			return err
+		}
 		if res == nil {
 			return errors.New("no matching mock request found")
 		}

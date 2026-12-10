@@ -102,6 +102,7 @@ func (c *Client) lowestRate(rates []*MinifiedRate, carriers []string, services [
 		servicesMap[strings.ToLower(service)] = true
 	}
 
+	var currentRate float64
 	for _, rate := range rates {
 		// if this rate's carrier is not in the carrier list or this rate's service is not in the service list, skip it
 		if len(carriersMap) > 0 && !carriersMap[strings.ToLower(rate.Carrier)] ||
@@ -109,18 +110,22 @@ func (c *Client) lowestRate(rates []*MinifiedRate, carriers []string, services [
 			continue
 		}
 
-		currentRate, _ := strconv.ParseFloat(out.Rate, 32)
-		newRate, _ := strconv.ParseFloat(rate.Rate, 32)
+		newRate, parseErr := strconv.ParseFloat(rate.Rate, 32)
+		if parseErr != nil {
+			return MinifiedRate{}, newInvalidObjectError(fmt.Sprintf("%srate %q", InvalidParameter, rate.Rate))
+		}
 
 		// if lowest rate is null, set it to this rate
 		if (out == MinifiedRate{}) {
 			out = *rate
+			currentRate = newRate
 			continue
 		}
 
 		// if this rate is lower than the lowest rate, set it to this rate
 		if 0 < newRate && newRate < currentRate {
 			out = *rate
+			currentRate = newRate
 		}
 	}
 

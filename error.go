@@ -16,7 +16,22 @@ type LibraryError struct {
 
 // Error provides a pretty printed string of a LibraryError object.
 func (e *LibraryError) Error() string {
-	return e.Message.(string)
+	return messageToString(e.Message)
+}
+
+// messageToString converts an error message of any JSON type to a string.
+func messageToString(message interface{}) string {
+	switch msg := message.(type) {
+	case nil:
+		return ""
+	case string:
+		return msg
+	case []interface{}, map[string]interface{}:
+		messages := collectMessages(msg, []string{})
+		return strings.Join(messages, ", ")
+	default:
+		return fmt.Sprint(msg)
+	}
 }
 
 func (e *LibraryError) UnmarshalJSON(data []byte) error {
@@ -208,16 +223,7 @@ type APIError struct {
 
 // Error provides a pretty printed string of an APIError object based on present data.
 func (e *APIError) Error() string {
-	var message string
-	switch msg := e.Message.(type) {
-	case string:
-		message = msg
-	case []interface{}, map[string]interface{}:
-		messages := collectMessages(msg, []string{})
-		message = strings.Join(messages, ", ")
-	default:
-		message = fmt.Sprint(msg)
-	}
+	message := messageToString(e.Message)
 
 	if message != "" {
 		if e.Code != "" {
@@ -436,8 +442,8 @@ func BuildErrorFromResponse(response *http.Response) error {
 	}
 
 	// deserialize the response body into a temporary object
-	buf, _ := io.ReadAll(response.Body)
-	tmpError := &struct {
+	buf, readErr := io.ReadAll(response.Body)
+	tmpError := struct {
 		Error *struct {
 			Code    string      `json:"code,omitempty"`
 			Message interface{} `json:"message,omitempty"`
@@ -445,9 +451,11 @@ func BuildErrorFromResponse(response *http.Response) error {
 		} `json:"error,omitempty"`
 	}{}
 
-	if json.Unmarshal(buf, &tmpError) == nil {
+	parsed := false
+	if readErr == nil && json.Unmarshal(buf, &tmpError) == nil {
 		// extract the details from the temporary object (top-level Error class) and store them in the APIError object
 		if tmpError.Error != nil {
+			parsed = tmpError.Error.Code != "" || tmpError.Error.Message != nil
 			apiError.Code = tmpError.Error.Code
 			apiError.Message = tmpError.Error.Message
 			if tmpError.Error.Errors != nil {
@@ -478,14 +486,21 @@ func BuildErrorFromResponse(response *http.Response) error {
 				}
 			}
 		}
-	} else {
+	}
+
+	if !parsed {
 		// could not extract error details from the API response (or API did not return data, i.e. 1xx, 3xx or 5xx)
 		if response.Status == "" {
 			response.Status = APIDidNotReturnErrorDetails
 		}
 		apiError.Message = response.Status
+		if readErr != nil {
+			apiError.Message = response.Status + ": " + readErr.Error()
+		}
 		apiError.Code = APIErrorDetailsParsingError
-		apiError.Errors = []*FieldError{}
+		if apiError.Errors == nil {
+			apiError.Errors = []*FieldError{}
+		}
 	}
 
 	// return the appropriate error type based on the status code
