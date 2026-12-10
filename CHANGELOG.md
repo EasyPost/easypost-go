@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Next Release
+## v6.1.2 (2026-12-10)
 
 - Fixes `DeletePaymentMethod` and `FundWallet` panicking with a nil pointer dereference instead of returning the error when the payment method lookup fails
 - Fixes `BuildErrorFromResponse` panicking with a nil pointer dereference when an error response body is `null`
