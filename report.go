@@ -47,7 +47,7 @@ func (c *Client) CreateReport(typ string, in *Report) (out *Report, err error) {
 // CreateReportWithContext performs the same operation as CreateReport, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) CreateReportWithContext(ctx context.Context, typ string, in *Report) (out *Report, err error) {
-	err = c.do(ctx, http.MethodPost, "reports/"+typ, in, &out)
+	err = c.do(ctx, http.MethodPost, "reports/"+escapePathSegment(typ), in, &out)
 	return
 }
 
@@ -59,7 +59,7 @@ func (c *Client) ListReports(typ string, opts *ListOptions) (out *ListReportsRes
 // ListReportsWithContext performs the same operation as ListReports, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) ListReportsWithContext(ctx context.Context, typ string, opts *ListOptions) (out *ListReportsResult, err error) {
-	err = c.do(ctx, http.MethodGet, "reports/"+typ, opts, &out)
+	err = c.do(ctx, http.MethodGet, "reports/"+escapePathSegment(typ), opts, &out)
 	// Store the original query parameters for reuse when getting the next page
 	if err == nil && out != nil {
 		out.Type = typ
@@ -112,6 +112,6 @@ func (c *Client) GetReport(typ, reportID string) (out *Report, err error) {
 // GetReportWithContext performs the same operation as GetReport, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetReportWithContext(ctx context.Context, typ, reportID string) (out *Report, err error) {
-	err = c.do(ctx, http.MethodGet, "reports/"+typ+"/"+reportID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "reports/"+escapePathSegment(typ)+"/"+escapePathSegment(reportID), nil, &out)
 	return
 }

@@ -21,7 +21,7 @@ func (c *Client) DeletePaymentMethodWithContext(ctx context.Context, priority Pa
 	if err != nil {
 		return err
 	}
-	return c.do(ctx, http.MethodDelete, endpoint+"/"+paymentMethodObject.ID, nil, nil)
+	return c.do(ctx, http.MethodDelete, endpoint+"/"+escapePathSegment(paymentMethodObject.ID), nil, nil)
 }
 
 // FundWallet allows you to fund your EasyPost wallet by charging your primary or secondary payment method on file.
@@ -46,7 +46,7 @@ func (c *Client) FundWalletWithContext(ctx context.Context, amount string, prior
 	}
 
 	out := PaymentMethodObject{}
-	err = c.do(ctx, http.MethodPost, endpoint+"/"+paymentMethod.ID+"/charges", wrappedParams, &out)
+	err = c.do(ctx, http.MethodPost, endpoint+"/"+escapePathSegment(paymentMethod.ID)+"/charges", wrappedParams, &out)
 	return err
 }
 

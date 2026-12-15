@@ -142,9 +142,20 @@ func (c *Client) do(ctx context.Context, method, path string, params interface{}
 		return newMissingPropertyError("APIKey")
 	}
 
+	// The path is already escaped (see escapePathSegment). Parsing it, rather
+	// than assigning url.URL.Path, keeps an escaped "/" inside an ID from being
+	// treated as a separator when the reference is resolved.
+	if pathErr := checkPathSegments(path); pathErr != nil {
+		return pathErr
+	}
+	ref, parseErr := url.Parse(path)
+	if parseErr != nil {
+		return parseErr
+	}
+
 	req := &http.Request{
 		Method: method,
-		URL:    c.baseURL().ResolveReference(&url.URL{Path: path}),
+		URL:    c.baseURL().ResolveReference(ref),
 		Header: make(http.Header, 2),
 	}
 

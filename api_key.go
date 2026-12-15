@@ -83,7 +83,7 @@ func (c *Client) DeleteAPIKey(id string) error {
 // DeleteAPIKeyWithContext performs the same operation as DeleteAPIKey, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) DeleteAPIKeyWithContext(ctx context.Context, id string) error {
-	return c.do(ctx, http.MethodDelete, "api_keys/"+id, nil, nil)
+	return c.do(ctx, http.MethodDelete, "api_keys/"+escapePathSegment(id), nil, nil)
 }
 
 // EnableAPIKey enables a child or referral customer API key.
@@ -94,7 +94,7 @@ func (c *Client) EnableAPIKey(id string) (out *APIKey, err error) {
 // EnableAPIKeyWithContext performs the same operation as EnableAPIKey, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) EnableAPIKeyWithContext(ctx context.Context, id string) (out *APIKey, err error) {
-	err = c.do(ctx, http.MethodPost, "api_keys/"+id+"/enable", nil, &out)
+	err = c.do(ctx, http.MethodPost, "api_keys/"+escapePathSegment(id)+"/enable", nil, &out)
 	return
 }
 
@@ -106,6 +106,6 @@ func (c *Client) DisableAPIKey(id string) (out *APIKey, err error) {
 // DisableAPIKeyWithContext performs the same operation as DisableAPIKey, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) DisableAPIKeyWithContext(ctx context.Context, id string) (out *APIKey, err error) {
-	err = c.do(ctx, http.MethodPost, "api_keys/"+id+"/disable", nil, &out)
+	err = c.do(ctx, http.MethodPost, "api_keys/"+escapePathSegment(id)+"/disable", nil, &out)
 	return
 }

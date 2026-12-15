@@ -117,7 +117,7 @@ func (c *Client) GetRate(rateID string) (out *Rate, err error) {
 // GetRateWithContext performs the same operation as GetRate, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetRateWithContext(ctx context.Context, rateID string) (out *Rate, err error) {
-	err = c.do(ctx, http.MethodGet, "rates/"+rateID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "rates/"+escapePathSegment(rateID), nil, &out)
 	return
 }
 

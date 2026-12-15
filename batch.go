@@ -91,7 +91,7 @@ func (c *Client) AddShipmentsToBatch(batchID string, shipments ...*Shipment) (ou
 // request.
 func (c *Client) AddShipmentsToBatchWithContext(ctx context.Context, batchID string, shipments ...*Shipment) (out *Batch, err error) {
 	req := addRemoveShipmentsRequest{Shipments: shipments}
-	err = c.do(ctx, http.MethodPost, "batches/"+batchID+"/add_shipments", req, &out)
+	err = c.do(ctx, http.MethodPost, "batches/"+escapePathSegment(batchID)+"/add_shipments", req, &out)
 	return
 }
 
@@ -106,7 +106,7 @@ func (c *Client) RemoveShipmentsFromBatch(batchID string, shipments ...*Shipment
 // the request.
 func (c *Client) RemoveShipmentsFromBatchWithContext(ctx context.Context, batchID string, shipments ...*Shipment) (out *Batch, err error) {
 	req := addRemoveShipmentsRequest{Shipments: shipments}
-	err = c.do(ctx, http.MethodPost, "batches/"+batchID+"/remove_shipments", req, &out)
+	err = c.do(ctx, http.MethodPost, "batches/"+escapePathSegment(batchID)+"/remove_shipments", req, &out)
 	return
 }
 
@@ -119,7 +119,7 @@ func (c *Client) BuyBatch(batchID string) (out *Batch, err error) {
 // BuyBatchWithContext performs the same operation as BuyBatch, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) BuyBatchWithContext(ctx context.Context, batchID string) (out *Batch, err error) {
-	err = c.do(ctx, http.MethodPost, "batches/"+batchID+"/buy", nil, &out)
+	err = c.do(ctx, http.MethodPost, "batches/"+escapePathSegment(batchID)+"/buy", nil, &out)
 	return
 }
 
@@ -131,7 +131,7 @@ func (c *Client) GetBatch(batchID string) (out *Batch, err error) {
 // GetBatchWithContext performs the same operation as GetBatch, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetBatchWithContext(ctx context.Context, batchID string) (out *Batch, err error) {
-	err = c.do(ctx, http.MethodGet, "batches/"+batchID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "batches/"+escapePathSegment(batchID), nil, &out)
 	return
 }
 
@@ -147,7 +147,7 @@ func (c *Client) GetBatchLabelsWithContext(ctx context.Context, batchID, format 
 	params := struct {
 		FileFormat string `json:"file_format,omitempty" url:"file_format,omitempty"`
 	}{FileFormat: format}
-	err = c.do(ctx, http.MethodPost, "batches/"+batchID+"/label", params, &out)
+	err = c.do(ctx, http.MethodPost, "batches/"+escapePathSegment(batchID)+"/label", params, &out)
 	return
 }
 
@@ -163,6 +163,6 @@ func (c *Client) CreateBatchScanFormsWithContext(ctx context.Context, batchID, f
 	params := struct {
 		FileFormat string `json:"file_format,omitempty" url:"file_format,omitempty"`
 	}{FileFormat: format}
-	err = c.do(ctx, http.MethodPost, "batches/"+batchID+"/scan_form", params, &out)
+	err = c.do(ctx, http.MethodPost, "batches/"+escapePathSegment(batchID)+"/scan_form", params, &out)
 	return
 }

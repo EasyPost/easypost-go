@@ -95,6 +95,6 @@ func (c *Client) GetRefund(refundID string) (out *Refund, err error) {
 // GetRefundWithContext performs the same operation as GetRefund, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) GetRefundWithContext(ctx context.Context, refundID string) (out *Refund, err error) {
-	err = c.do(ctx, http.MethodGet, "refunds/"+refundID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "refunds/"+escapePathSegment(refundID), nil, &out)
 	return
 }

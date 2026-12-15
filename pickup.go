@@ -88,7 +88,7 @@ func (c *Client) GetPickup(pickupID string) (out *Pickup, err error) {
 // GetPickupWithContext performs the same operation as GetPickup, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetPickupWithContext(ctx context.Context, pickupID string) (out *Pickup, err error) {
-	err = c.do(ctx, http.MethodGet, "pickups/"+pickupID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "pickups/"+escapePathSegment(pickupID), nil, &out)
 	return
 }
 
@@ -108,7 +108,7 @@ func (c *Client) BuyPickupWithContext(ctx context.Context, pickupID string, rate
 		Carrier string `json:"carrier,omitempty" url:"carrier,omitempty"`
 		Service string `json:"service,omitempty" url:"service,omitempty"`
 	}{Carrier: rate.Carrier, Service: rate.Service}
-	err = c.do(ctx, http.MethodPost, "pickups/"+pickupID+"/buy", params, &out)
+	err = c.do(ctx, http.MethodPost, "pickups/"+escapePathSegment(pickupID)+"/buy", params, &out)
 	return
 }
 
@@ -120,7 +120,7 @@ func (c *Client) CancelPickup(pickupID string) (out *Pickup, err error) {
 // CancelPickupWithContext performs the same operation as CancelPickup, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) CancelPickupWithContext(ctx context.Context, pickupID string) (out *Pickup, err error) {
-	err = c.do(ctx, http.MethodPost, "pickups/"+pickupID+"/cancel", nil, &out)
+	err = c.do(ctx, http.MethodPost, "pickups/"+escapePathSegment(pickupID)+"/cancel", nil, &out)
 	return
 }
 

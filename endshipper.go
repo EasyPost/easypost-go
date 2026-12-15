@@ -34,7 +34,7 @@ func (c *Client) GetEndShipper(endshipperID string) (out *Address, err error) {
 // GetEndShipperWithContext performs the same operation as GetEndShipper, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) GetEndShipperWithContext(ctx context.Context, endshipperID string) (out *Address, err error) {
-	err = c.do(ctx, http.MethodGet, "end_shippers/"+endshipperID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "end_shippers/"+escapePathSegment(endshipperID), nil, &out)
 	return
 }
 
@@ -64,6 +64,6 @@ func (c *Client) UpdateEndShippersWithContext(ctx context.Context, in *Address) 
 		"address": in,
 	}
 
-	err = c.do(ctx, http.MethodPut, "end_shippers/"+in.ID, wrappedParams, &out)
+	err = c.do(ctx, http.MethodPut, "end_shippers/"+escapePathSegment(in.ID), wrappedParams, &out)
 	return
 }

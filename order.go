@@ -81,7 +81,7 @@ func (c *Client) GetOrder(orderID string) (out *Order, err error) {
 // GetOrderWithContext performs the same operation as GetOrder, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetOrderWithContext(ctx context.Context, orderID string) (out *Order, err error) {
-	err = c.do(ctx, http.MethodGet, "orders/"+orderID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "orders/"+escapePathSegment(orderID), nil, &out)
 	return
 }
 
@@ -93,7 +93,7 @@ func (c *Client) GetOrderRates(orderID string) (out *Order, err error) {
 // GetOrderRatesWithContext performs the same operation as GetOrderRates, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) GetOrderRatesWithContext(ctx context.Context, orderID string) (out *Order, err error) {
-	err = c.do(ctx, http.MethodGet, "orders/"+orderID+"/rates", nil, &out)
+	err = c.do(ctx, http.MethodGet, "orders/"+escapePathSegment(orderID)+"/rates", nil, &out)
 	return
 }
 
@@ -113,7 +113,7 @@ func (c *Client) BuyOrderWithContext(ctx context.Context, orderID, carrier, serv
 		Carrier string `json:"carrier,omitempty" url:"carrier,omitempty"`
 		Service string `json:"service,omitempty" url:"service,omitempty"`
 	}{Carrier: carrier, Service: service}
-	err = c.do(ctx, http.MethodPost, "orders/"+orderID+"/buy", params, &out)
+	err = c.do(ctx, http.MethodPost, "orders/"+escapePathSegment(orderID)+"/buy", params, &out)
 	return
 }
 

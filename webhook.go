@@ -106,7 +106,7 @@ func (c *Client) GetWebhook(webhookID string) (out *Webhook, err error) {
 // GetWebhookWithContext performs the same operation as GetWebhook, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetWebhookWithContext(ctx context.Context, webhookID string) (out *Webhook, err error) {
-	err = c.do(ctx, http.MethodGet, "webhooks/"+webhookID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "webhooks/"+escapePathSegment(webhookID), nil, &out)
 	return
 }
 
@@ -120,7 +120,7 @@ func (c *Client) UpdateWebhook(webhookID string, data *CreateUpdateWebhookOption
 func (c *Client) UpdateWebhookWithContext(ctx context.Context,
 	webhookID string, data *CreateUpdateWebhookOptions) (out *Webhook, err error) {
 	req := c.composeUpdateWebhookRequest(data)
-	err = c.do(ctx, http.MethodPatch, "webhooks/"+webhookID, req, &out)
+	err = c.do(ctx, http.MethodPatch, "webhooks/"+escapePathSegment(webhookID), req, &out)
 	return
 }
 
@@ -132,7 +132,7 @@ func (c *Client) DeleteWebhook(webhookID string) error {
 // DeleteWebhookWithContext performs the same operation as DeleteWebhook, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) DeleteWebhookWithContext(ctx context.Context, webhookID string) error {
-	return c.do(ctx, http.MethodDelete, "webhooks/"+webhookID, nil, nil)
+	return c.do(ctx, http.MethodDelete, "webhooks/"+escapePathSegment(webhookID), nil, nil)
 }
 
 // ValidateWebhook validates a webhook by comparing the HMAC signature header sent from EasyPost to your shared secret.

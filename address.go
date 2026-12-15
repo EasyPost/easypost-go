@@ -170,7 +170,7 @@ func (c *Client) VerifyAddress(addressID string) (out *Address, err error) {
 // VerifyAddressWithContext performs the same operation as VerifyAddress, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) VerifyAddressWithContext(ctx context.Context, addressID string) (out *Address, err error) {
-	path := "addresses/" + addressID + "/verify"
+	path := "addresses/" + escapePathSegment(addressID) + "/verify"
 	res := &verifyAddressResponse{Address: &out}
 	err = c.do(ctx, http.MethodGet, path, nil, res)
 	return
@@ -184,7 +184,7 @@ func (c *Client) GetAddress(addressID string) (out *Address, err error) {
 // GetAddressWithContext performs the same operation as GetAddress, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetAddressWithContext(ctx context.Context, addressID string) (out *Address, err error) {
-	err = c.do(ctx, http.MethodGet, "addresses/"+addressID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "addresses/"+escapePathSegment(addressID), nil, &out)
 	return
 }
 
