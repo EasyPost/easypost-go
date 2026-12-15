@@ -116,6 +116,6 @@ func (c *Client) GetScanForm(scanFormID string) (out *ScanForm, err error) {
 // GetScanFormWithContext performs the same operation as GetScanForm, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) GetScanFormWithContext(ctx context.Context, scanFormID string) (out *ScanForm, err error) {
-	err = c.do(ctx, http.MethodGet, "scan_forms/"+scanFormID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "scan_forms/"+escapePathSegment(scanFormID), nil, &out)
 	return
 }

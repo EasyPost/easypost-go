@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Next Release
+
+- Encodes ids and other path parameters as single URL path segments and returns an `InvalidParameterError` for empty, `.` and `..` values, so an id containing `/` or `..` can no longer redirect a request to a different API resource
+- Adds `InvalidParameterError`
+
 ## v6.1.2 (2026-12-10)
 
 - Fixes `DeletePaymentMethod` and `FundWallet` panicking with a nil pointer dereference instead of returning the error when the payment method lookup fails

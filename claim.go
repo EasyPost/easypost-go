@@ -140,7 +140,7 @@ func (c *Client) GetClaim(claimID string) (out *Claim, err error) {
 
 // GetClaimWithContext performs the same operation as GetClaim, but allows specifying a context that can interrupt the request.
 func (c *Client) GetClaimWithContext(ctx context.Context, claimID string) (out *Claim, err error) {
-	err = c.do(ctx, http.MethodGet, "claims/"+claimID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "claims/"+escapePathSegment(claimID), nil, &out)
 	return
 }
 
@@ -151,6 +151,6 @@ func (c *Client) CancelClaim(claimID string) (out *Claim, err error) {
 
 // CancelClaimWithContext performs the same operation as CancelClaim, but allows specifying a context that can interrupt the request.
 func (c *Client) CancelClaimWithContext(ctx context.Context, claimID string) (out *Claim, err error) {
-	err = c.do(ctx, http.MethodPost, "claims/"+claimID+"/cancel", nil, &out)
+	err = c.do(ctx, http.MethodPost, "claims/"+escapePathSegment(claimID)+"/cancel", nil, &out)
 	return
 }

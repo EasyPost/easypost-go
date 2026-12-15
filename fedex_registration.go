@@ -37,7 +37,7 @@ func (c *Client) RegisterFedExAddress(fedexAccountNumber string, params map[stri
 // RegisterFedExAddressWithContext performs the same operation as RegisterFedExAddress, but allows specifying a context that can interrupt the request.
 func (c *Client) RegisterFedExAddressWithContext(ctx context.Context, fedexAccountNumber string, params map[string]interface{}) (out *FedExAccountValidationResponse, err error) {
 	wrappedParams := wrapAddressValidation(params)
-	endpoint := fmt.Sprintf("fedex_registrations/%s/address", fedexAccountNumber)
+	endpoint := fmt.Sprintf("fedex_registrations/%s/address", escapePathSegment(fedexAccountNumber))
 	err = c.do(ctx, http.MethodPost, endpoint, wrappedParams, &out)
 	return
 }
@@ -53,7 +53,7 @@ func (c *Client) RequestFedExPinWithContext(ctx context.Context, fedexAccountNum
 	wrappedParams["pin_method"] = map[string]interface{}{
 		"option": pinMethodOption,
 	}
-	endpoint := fmt.Sprintf("fedex_registrations/%s/pin", fedexAccountNumber)
+	endpoint := fmt.Sprintf("fedex_registrations/%s/pin", escapePathSegment(fedexAccountNumber))
 	err = c.do(ctx, http.MethodPost, endpoint, wrappedParams, &out)
 	return
 }
@@ -66,7 +66,7 @@ func (c *Client) ValidateFedExPin(fedexAccountNumber string, params map[string]i
 // ValidateFedExPinWithContext performs the same operation as ValidateFedExPin, but allows specifying a context that can interrupt the request.
 func (c *Client) ValidateFedExPinWithContext(ctx context.Context, fedexAccountNumber string, params map[string]interface{}) (out *FedExAccountValidationResponse, err error) {
 	wrappedParams := wrapPinValidation(params)
-	endpoint := fmt.Sprintf("fedex_registrations/%s/pin/validate", fedexAccountNumber)
+	endpoint := fmt.Sprintf("fedex_registrations/%s/pin/validate", escapePathSegment(fedexAccountNumber))
 	err = c.do(ctx, http.MethodPost, endpoint, wrappedParams, &out)
 	return
 }
@@ -79,7 +79,7 @@ func (c *Client) SubmitFedExInvoice(fedexAccountNumber string, params map[string
 // SubmitFedExInvoiceWithContext performs the same operation as SubmitFedExInvoice, but allows specifying a context that can interrupt the request.
 func (c *Client) SubmitFedExInvoiceWithContext(ctx context.Context, fedexAccountNumber string, params map[string]interface{}) (out *FedExAccountValidationResponse, err error) {
 	wrappedParams := wrapInvoiceValidation(params)
-	endpoint := fmt.Sprintf("fedex_registrations/%s/invoice", fedexAccountNumber)
+	endpoint := fmt.Sprintf("fedex_registrations/%s/invoice", escapePathSegment(fedexAccountNumber))
 	err = c.do(ctx, http.MethodPost, endpoint, wrappedParams, &out)
 	return
 }
