@@ -174,6 +174,22 @@ func (c *ClientTests) TestValidateWebhook() {
 	assert.Equal(webhookBody.Result.(*Tracker).Weight, 614.4) // Ensure we convert floats properly
 }
 
+func (c *ClientTests) TestValidateWebhookCaseInsensitiveHeader() {
+	client := c.testClient()
+	assert, require := c.Assert(), c.Require()
+
+	for _, headerName := range []string{"x-hmac-signature", "X-HMAC-SIGNATURE", "x-Hmac-Signature"} {
+		headers := map[string]interface{}{
+			headerName: c.fixture.WebhookHmacSignature(),
+		}
+
+		webhookBody, err := client.ValidateWebhook(c.fixture.EventBody(), headers, c.fixture.WebhookSecret())
+		require.NoError(err)
+
+		assert.Equal(webhookBody.Description, "tracker.updated")
+	}
+}
+
 func (c *ClientTests) TestValidateWebhookInvalidSecret() {
 	client := c.testClient()
 	assert := c.Assert()

@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"golang.org/x/text/unicode/norm"
 )
@@ -145,7 +146,14 @@ func (c *Client) ValidateWebhook(eventBody []byte, headers map[string]interface{
 // ValidateWebhookWithContext performs the same operation as ValidateWebhook, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) ValidateWebhookWithContext(ctx context.Context, eventBody []byte, headers map[string]interface{}, webhookSecret string) (out *Event, err error) {
-	easypostHmacSignature, signaturePresent := headers["X-Hmac-Signature"].(string)
+	var easypostHmacSignature string
+	var signaturePresent bool
+	for k, v := range headers {
+		if strings.EqualFold(k, "X-Hmac-Signature") {
+			easypostHmacSignature, signaturePresent = v.(string)
+			break
+		}
+	}
 
 	if signaturePresent {
 		normalizedSecret := norm.NFKD.String(webhookSecret)
