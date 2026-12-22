@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Next Release
+
+- Fixes HTTP hooks that read `RequestBody` or `ResponseBody` consuming the body of the actual request or response
+
 ## v6.1.2 (2026-12-10)
 
 - Fixes `DeletePaymentMethod` and `FundWallet` panicking with a nil pointer dereference instead of returning the error when the payment method lookup fails

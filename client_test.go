@@ -2,10 +2,15 @@ package easypost
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"testing"
 	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/google/uuid"
 )
@@ -247,4 +252,51 @@ func (c *ClientTests) TestMockRequestInvalidRegex() {
 	_, err := client.ListAddresses(&ListOptions{})
 	require.Error(err)
 	assert.Contains(err.Error(), "error parsing regexp")
+}
+
+func TestHooksReadingBodiesDoNotConsumeThem(t *testing.T) {
+	var sent string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		sent = string(body)
+		_, _ = w.Write([]byte(`{"id":"adr_123"}`))
+	}))
+	defer server.Close()
+
+	baseURL, err := url.Parse(server.URL + "/v2/")
+	require.NoError(t, err)
+	client := &Client{APIKey: "key", BaseURL: baseURL}
+
+	var requestBodies, responseBodies []string
+	read := func(dst *[]string, body io.ReadCloser) error {
+		if body == nil {
+			return nil
+		}
+		defer func() { _ = body.Close() }()
+		b, err := io.ReadAll(body)
+		*dst = append(*dst, string(b))
+		return err
+	}
+	for _, id := range []string{"first", "second"} {
+		client.Hooks.AddRequestEventSubscriber(RequestHookEventSubscriber{
+			HookEventSubscriber: HookEventSubscriber{ID: id},
+			Callback: func(_ context.Context, event RequestHookEvent) error {
+				return read(&requestBodies, event.RequestBody)
+			},
+		})
+		client.Hooks.AddResponseEventSubscriber(ResponseHookEventSubscriber{
+			HookEventSubscriber: HookEventSubscriber{ID: id},
+			Callback: func(_ context.Context, event ResponseHookEvent) error {
+				return read(&responseBodies, event.ResponseBody)
+			},
+		})
+	}
+
+	address, err := client.CreateAddress(&Address{Street1: "417 Montgomery Street"}, nil)
+	require.NoError(t, err)
+
+	assert.Equal(t, "adr_123", address.ID)
+	assert.Contains(t, sent, "417 Montgomery Street")
+	assert.Equal(t, []string{sent, sent}, requestBodies)
+	assert.Equal(t, []string{`{"id":"adr_123"}`, `{"id":"adr_123"}`}, responseBodies)
 }

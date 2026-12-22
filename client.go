@@ -167,7 +167,6 @@ func (c *Client) do(ctx context.Context, method, path string, params interface{}
 	requestEvent := &RequestHookEvent{
 		Method:           req.Method,
 		URL:              req.URL,
-		RequestBody:      req.Body,
 		Headers:          req.Header,
 		RequestTimestamp: requestTimestamp,
 		ID:               requestID,
@@ -175,6 +174,14 @@ func (c *Client) do(ctx context.Context, method, path string, params interface{}
 
 	// loop over each request hook and execute it
 	for _, hook := range c.Hooks.RequestHookEventSubscriptions {
+		// give each hook its own copy of the body so reading it doesn't consume the one we send
+		if req.GetBody != nil {
+			body, err := req.GetBody()
+			if err != nil {
+				return err
+			}
+			requestEvent.RequestBody = body
+		}
 		hook.Execute(ctx, *requestEvent)
 	}
 
@@ -217,19 +224,30 @@ func (c *Client) do(ctx context.Context, method, path string, params interface{}
 		HTTPStatus:        res.StatusCode,
 		Method:            req.Method,
 		URL:               req.URL,
-		ResponseBody:      res.Body,
 		Headers:           res.Header,
 		RequestTimestamp:  requestTimestamp,
 		ResponseTimestamp: time.Now(),
 		ID:                requestID,
 	}
 
-	// loop over each response hook and execute it
-	for _, hook := range c.Hooks.ResponseHookEventSubscriptions {
-		hook.Execute(ctx, *responseEvent)
-	}
+	defer func(body io.Closer) { _ = body.Close() }(res.Body)
 
-	defer func() { _ = res.Body.Close() }()
+	// buffer the body so that each hook gets its own copy and the response can still be decoded
+	if len(c.Hooks.ResponseHookEventSubscriptions) > 0 {
+		body, readErr := io.ReadAll(res.Body)
+		res.Body = io.NopCloser(bytes.NewReader(body))
+
+		// loop over each response hook and execute it
+		for _, hook := range c.Hooks.ResponseHookEventSubscriptions {
+			responseEvent.ResponseBody = io.NopCloser(bytes.NewReader(body))
+			hook.Execute(ctx, *responseEvent)
+		}
+
+		// don't decode a truncated success response; error statuses are still reported below
+		if readErr != nil && res.StatusCode >= 200 && res.StatusCode <= 299 {
+			return readErr
+		}
+	}
 
 	// status code is 2xx, no error occurred
 	if res.StatusCode >= 200 && res.StatusCode <= 299 {
