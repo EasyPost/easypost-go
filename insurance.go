@@ -126,7 +126,7 @@ func (c *Client) GetInsurance(insuranceID string) (out *Insurance, err error) {
 // GetInsuranceWithContext performs the same operation as GetInsurance, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) GetInsuranceWithContext(ctx context.Context, insuranceID string) (out *Insurance, err error) {
-	err = c.do(ctx, http.MethodGet, "insurances/"+insuranceID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "insurances/"+escapePathSegment(insuranceID), nil, &out)
 	return
 }
 
@@ -138,6 +138,6 @@ func (c *Client) RefundInsurance(insuranceID string) (out *Insurance, err error)
 // RefundInsuranceWithContext performs the same operation as RefundInsurance, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) RefundInsuranceWithContext(ctx context.Context, insuranceID string) (out *Insurance, err error) {
-	err = c.do(ctx, http.MethodPost, "insurances/"+insuranceID+"/refund", nil, &out)
+	err = c.do(ctx, http.MethodPost, "insurances/"+escapePathSegment(insuranceID)+"/refund", nil, &out)
 	return
 }

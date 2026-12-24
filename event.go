@@ -164,7 +164,7 @@ func (c *Client) GetEvent(eventID string) (out *Event, err error) {
 // GetEventWithContext performs the same operation as GetEvent, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetEventWithContext(ctx context.Context, eventID string) (out *Event, err error) {
-	err = c.do(ctx, http.MethodGet, "events/"+eventID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "events/"+escapePathSegment(eventID), nil, &out)
 	return
 }
 
@@ -176,7 +176,7 @@ func (c *Client) ListEventPayloads(eventID string) (out []*EventPayload, err err
 // ListEventPayloadsWithContext performs the same operation as GetEventPayload, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) ListEventPayloadsWithContext(ctx context.Context, eventID string) (out []*EventPayload, err error) {
-	err = c.do(ctx, http.MethodGet, "events/"+eventID+"/payloads", nil, &listEventPayloadsResult{Payloads: &out})
+	err = c.do(ctx, http.MethodGet, "events/"+escapePathSegment(eventID)+"/payloads", nil, &listEventPayloadsResult{Payloads: &out})
 	return
 }
 
@@ -188,6 +188,6 @@ func (c *Client) GetEventPayload(eventID, payloadID string) (out *EventPayload, 
 // GetEventPayloadWithContext performs the same operation as GetEventPayload, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) GetEventPayloadWithContext(ctx context.Context, eventID, payloadID string) (out *EventPayload, err error) {
-	err = c.do(ctx, http.MethodGet, "events/"+eventID+"/payloads/"+payloadID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "events/"+escapePathSegment(eventID)+"/payloads/"+escapePathSegment(payloadID), nil, &out)
 	return
 }

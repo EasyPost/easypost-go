@@ -53,6 +53,6 @@ func (c *Client) GetParcel(parcelID string) (out *Parcel, err error) {
 // GetParcelWithContext performs the same operation as GetParcel, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetParcelWithContext(ctx context.Context, parcelID string) (out *Parcel, err error) {
-	err = c.do(ctx, http.MethodGet, "parcels/"+parcelID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "parcels/"+escapePathSegment(parcelID), nil, &out)
 	return
 }

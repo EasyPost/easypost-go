@@ -71,7 +71,7 @@ func (c *Client) GetUser(userID string) (out *User, err error) {
 // GetUserWithContext performs the same operation as GetUser, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetUserWithContext(ctx context.Context, userID string) (out *User, err error) {
-	err = c.do(ctx, http.MethodGet, "users/"+userID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "users/"+escapePathSegment(userID), nil, &out)
 	return
 }
 
@@ -88,7 +88,7 @@ func (c *Client) UpdateUserWithContext(ctx context.Context, in *UserOptions) (ou
 	req := userRequest{UserOptions: in}
 	path := "users"
 	if in.ID != "" {
-		path += "/" + in.ID
+		path += "/" + escapePathSegment(in.ID)
 	}
 	err = c.do(ctx, http.MethodPatch, path, req, &out)
 	return
@@ -102,7 +102,7 @@ func (c *Client) DeleteUser(userID string) error {
 // DeleteUserWithContext performs the same operation as DeleteUser, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) DeleteUserWithContext(ctx context.Context, userID string) error {
-	return c.do(ctx, http.MethodDelete, "users/"+userID, nil, nil)
+	return c.do(ctx, http.MethodDelete, "users/"+escapePathSegment(userID), nil, nil)
 }
 
 // RetrieveMe retrieves the current user.
@@ -169,7 +169,7 @@ func (c *Client) UpdateBrand(userID string, params map[string]interface{}) (out 
 // specifying a context that can interrupt the request.
 func (c *Client) UpdateBrandWithContext(ctx context.Context, userID string, params map[string]interface{}) (out *Brand, err error) {
 	newParams := map[string]interface{}{"brand": params}
-	updateBrandURL := fmt.Sprintf("users/%s/brand", userID)
+	updateBrandURL := fmt.Sprintf("users/%s/brand", escapePathSegment(userID))
 	err = c.do(ctx, http.MethodPatch, updateBrandURL, newParams, &out)
 	return
 }

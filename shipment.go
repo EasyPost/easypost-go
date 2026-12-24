@@ -248,12 +248,12 @@ func (c *Client) GetShipment(shipmentID string) (out *Shipment, err error) {
 // GetShipmentWithContext performs the same operation as GetShipment, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetShipmentWithContext(ctx context.Context, shipmentID string) (out *Shipment, err error) {
-	err = c.do(ctx, http.MethodGet, "shipments/"+shipmentID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "shipments/"+escapePathSegment(shipmentID), nil, &out)
 	return
 }
 
 func (c *Client) buyShipment(ctx context.Context, shipmentID string, in *buyShipmentRequest) (out *Shipment, err error) {
-	err = c.do(ctx, http.MethodPost, "shipments/"+shipmentID+"/buy", &in, &out)
+	err = c.do(ctx, http.MethodPost, "shipments/"+escapePathSegment(shipmentID)+"/buy", &in, &out)
 	return
 }
 
@@ -299,7 +299,7 @@ func (c *Client) GetShipmentLabelWithContext(ctx context.Context, shipmentID, fo
 		FileFormat string `json:"file_format,omitempty" url:"file_format,omitempty"`
 	}{}
 	req.FileFormat = format
-	err = c.do(ctx, http.MethodGet, "shipments/"+shipmentID+"/label", req, &out)
+	err = c.do(ctx, http.MethodGet, "shipments/"+escapePathSegment(shipmentID)+"/label", req, &out)
 	return
 }
 
@@ -314,7 +314,7 @@ func (c *Client) GetShipmentSmartratesWithContext(ctx context.Context, shipmentI
 	res := struct {
 		Smartrates *[]*SmartRate `json:"result,omitempty" url:"result,omitempty"`
 	}{Smartrates: &out}
-	err = c.do(ctx, http.MethodGet, "shipments/"+shipmentID+"/smartrate", nil, &res)
+	err = c.do(ctx, http.MethodGet, "shipments/"+escapePathSegment(shipmentID)+"/smartrate", nil, &res)
 	return
 }
 
@@ -332,7 +332,7 @@ func (c *Client) InsureShipmentWithContext(ctx context.Context, shipmentID, amou
 	params := struct {
 		Amount string `json:"amount,omitempty" url:"amount,omitempty"`
 	}{Amount: amount}
-	err = c.do(ctx, http.MethodPost, "shipments/"+shipmentID+"/insure", params, &out)
+	err = c.do(ctx, http.MethodPost, "shipments/"+escapePathSegment(shipmentID)+"/insure", params, &out)
 	return
 }
 
@@ -344,7 +344,7 @@ func (c *Client) RefundShipment(shipmentID string) (out *Shipment, err error) {
 // RefundShipmentWithContext performs the same operation as RefundShipment, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) RefundShipmentWithContext(ctx context.Context, shipmentID string) (out *Shipment, err error) {
-	err = c.do(ctx, http.MethodPost, "shipments/"+shipmentID+"/refund", nil, &out)
+	err = c.do(ctx, http.MethodPost, "shipments/"+escapePathSegment(shipmentID)+"/refund", nil, &out)
 	return
 }
 
@@ -357,7 +357,7 @@ func (c *Client) RerateShipment(shipmentID string) (out []*Rate, err error) {
 // but allows specifying a context that can interrupt the request.
 func (c *Client) RerateShipmentWithContext(ctx context.Context, shipmentID string) (out []*Rate, err error) {
 	res := &getShipmentRatesResponse{Rates: &out}
-	err = c.do(ctx, http.MethodPost, "shipments/"+shipmentID+"/rerate", nil, &res)
+	err = c.do(ctx, http.MethodPost, "shipments/"+escapePathSegment(shipmentID)+"/rerate", nil, &res)
 	return
 }
 
@@ -408,7 +408,7 @@ func (c *Client) GenerateShipmentFormWithOptions(shipmentID string, formType str
 func (c *Client) GenerateShipmentFormWithOptionsWithContext(ctx context.Context, shipmentID string, formType string, formOptions map[string]interface{}) (out *Shipment, err error) {
 	formOptions["type"] = formType
 	req := &generateFormRequest{Form: formOptions}
-	err = c.do(ctx, http.MethodPost, "shipments/"+shipmentID+"/forms", &req, &out)
+	err = c.do(ctx, http.MethodPost, "shipments/"+escapePathSegment(shipmentID)+"/forms", &req, &out)
 	return
 }
 
@@ -425,7 +425,7 @@ func (c *Client) GetShipmentEstimatedDeliveryDateWithContext(ctx context.Context
 	res := struct {
 		EstimatedDeliveryDates *[]*EstimatedDeliveryDate `json:"rates,omitempty" url:"rates,omitempty"`
 	}{EstimatedDeliveryDates: &out}
-	err = c.do(ctx, http.MethodGet, "shipments/"+shipmentID+"/smartrate/delivery_date", params, &res)
+	err = c.do(ctx, http.MethodGet, "shipments/"+escapePathSegment(shipmentID)+"/smartrate/delivery_date", params, &res)
 	return
 }
 
@@ -444,7 +444,7 @@ func (c *Client) RecommendShipDateForShipmentWithContext(ctx context.Context, sh
 	res := struct {
 		Results *[]*RecommendShipDateForShipmentResult `json:"rates,omitempty" url:"rates,omitempty"`
 	}{Results: &out}
-	err = c.do(ctx, http.MethodGet, "shipments/"+shipmentID+"/smartrate/precision_shipping", params, &res)
+	err = c.do(ctx, http.MethodGet, "shipments/"+escapePathSegment(shipmentID)+"/smartrate/precision_shipping", params, &res)
 	return
 }
 
@@ -467,6 +467,6 @@ func (c *Client) BuyLumaShipment(shipmentID string, in *LumaRequest) (out *Shipm
 
 // BuyLumaShipmentWithContext performs the same operation as BuyLumaShipment, but allows specifying a context that can interrupt the request.
 func (c *Client) BuyLumaShipmentWithContext(ctx context.Context, shipmentID string, in *LumaRequest) (out *Shipment, err error) {
-	err = c.do(ctx, http.MethodPost, "shipments/"+shipmentID+"/luma", in, &out)
+	err = c.do(ctx, http.MethodPost, "shipments/"+escapePathSegment(shipmentID)+"/luma", in, &out)
 	return
 }

@@ -119,7 +119,7 @@ func (c *Client) UpdateReferralCustomerEmailWithContext(ctx context.Context, use
 			Email: &email,
 		},
 	}
-	err = c.do(ctx, http.MethodPut, "referral_customers/"+userID, req, &out)
+	err = c.do(ctx, http.MethodPut, "referral_customers/"+escapePathSegment(userID), req, &out)
 	return
 }
 

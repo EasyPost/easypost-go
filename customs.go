@@ -93,7 +93,7 @@ func (c *Client) GetCustomsInfo(customsInfoID string) (out *CustomsInfo, err err
 // GetCustomsInfoWithContext performs the same operation as GetCustomsInfo, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) GetCustomsInfoWithContext(ctx context.Context, customsInfoID string) (out *CustomsInfo, err error) {
-	err = c.do(ctx, http.MethodGet, "customs_infos/"+customsInfoID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "customs_infos/"+escapePathSegment(customsInfoID), nil, &out)
 	return
 }
 
@@ -131,6 +131,6 @@ func (c *Client) GetCustomsItem(customsItemID string) (out *CustomsItem, err err
 // GetCustomsItemWithContext performs the same operation as GetCustomsItem, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) GetCustomsItemWithContext(ctx context.Context, customsItemID string) (out *CustomsItem, err error) {
-	err = c.do(ctx, http.MethodGet, "customs_items/"+customsItemID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "customs_items/"+escapePathSegment(customsItemID), nil, &out)
 	return
 }

@@ -128,6 +128,22 @@ func newInvalidObjectError(message string) *InvalidObjectError {
 	return &InvalidObjectError{LocalError{LibraryError{Message: message}}}
 }
 
+// InvalidParameterError is raised when a parameter is invalid, such as a path
+// parameter that would change the request path.
+type InvalidParameterError struct {
+	LocalError // subtype of LocalError
+}
+
+// Unwrap returns the underlying LocalError error.
+func (e *InvalidParameterError) Unwrap() error {
+	return &e.LocalError
+}
+
+// newInvalidParameterError returns a new InvalidParameterError object for the given parameter.
+func newInvalidParameterError(parameter string) *InvalidParameterError {
+	return &InvalidParameterError{LocalError{LibraryError{Message: InvalidParameter + parameter}}}
+}
+
 // MissingPropertyError is raised when a required property is missing.
 type MissingPropertyError struct {
 	LocalError // subtype of LocalError

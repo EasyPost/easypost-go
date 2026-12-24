@@ -221,7 +221,7 @@ func (c *Client) GetCarrierAccount(carrierAccountID string) (out *CarrierAccount
 
 // GetCarrierAccountWithContext performs the same operation as GetCarrierAccount, but allows specifying a context that can interrupt the request.
 func (c *Client) GetCarrierAccountWithContext(ctx context.Context, carrierAccountID string) (out *CarrierAccount, err error) {
-	err = c.do(ctx, http.MethodGet, "carrier_accounts/"+carrierAccountID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "carrier_accounts/"+escapePathSegment(carrierAccountID), nil, &out)
 	return
 }
 
@@ -259,7 +259,7 @@ func (c *Client) UpdateCarrierAccountWithContext(ctx context.Context, in *Carrie
 	}
 
 	req := &carrierAccountRequest{Data: in}
-	err = c.do(ctx, http.MethodPatch, "carrier_accounts/"+in.ID, req, &out)
+	err = c.do(ctx, http.MethodPatch, "carrier_accounts/"+escapePathSegment(in.ID), req, &out)
 	return
 }
 
@@ -290,7 +290,7 @@ func (c *Client) UpdateUpsCarrierAccountWithContext(ctx context.Context, id stri
 	}
 
 	req := &upsCarrierAccountUpdateRequest{Data: in}
-	err = c.do(ctx, http.MethodPatch, "carrier_accounts/"+id, req, &out)
+	err = c.do(ctx, http.MethodPatch, "carrier_accounts/"+escapePathSegment(id), req, &out)
 	return
 }
 
@@ -301,5 +301,5 @@ func (c *Client) DeleteCarrierAccount(carrierAccountID string) error {
 
 // DeleteCarrierAccountWithContext performs the same operation as DeleteCarrierAccount, but allows specifying a context that can interrupt the request.
 func (c *Client) DeleteCarrierAccountWithContext(ctx context.Context, carrierAccountID string) error {
-	return c.do(ctx, http.MethodDelete, "carrier_accounts/"+carrierAccountID, nil, nil)
+	return c.do(ctx, http.MethodDelete, "carrier_accounts/"+escapePathSegment(carrierAccountID), nil, nil)
 }

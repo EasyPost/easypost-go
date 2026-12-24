@@ -233,7 +233,7 @@ func (c *Client) GetTracker(trackerID string) (out *Tracker, err error) {
 // GetTrackerWithContext performs the same operation as GetTracker, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) GetTrackerWithContext(ctx context.Context, trackerID string) (out *Tracker, err error) {
-	err = c.do(ctx, http.MethodGet, "trackers/"+trackerID, nil, &out)
+	err = c.do(ctx, http.MethodGet, "trackers/"+escapePathSegment(trackerID), nil, &out)
 	return
 }
 
@@ -257,5 +257,5 @@ func (c *Client) DeleteTracker(trackerID string) error {
 // DeleteTrackerWithContext performs the same operation as DeleteTracker, but allows
 // specifying a context that can interrupt the request.
 func (c *Client) DeleteTrackerWithContext(ctx context.Context, trackerID string) error {
-	return c.do(ctx, http.MethodDelete, "trackers/"+trackerID, nil, nil)
+	return c.do(ctx, http.MethodDelete, "trackers/"+escapePathSegment(trackerID), nil, nil)
 }
