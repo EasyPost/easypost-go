@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -45,6 +46,61 @@ func (c *ClientTests) TestHTTPClientNotMutated() {
 	_, err = client.ListAddresses(&ListOptions{})
 	require.NoError(err)
 	assert.Equal(5*time.Second, httpClient.Timeout)
+}
+
+func (c *ClientTests) TestContextAppliesToLookupRequests() {
+	// these functions look up an object before making the actual request, the context must be used for both requests
+	carrierAccount := `{"id": "ca_123", "type": "FedexAccount"}`
+	upsAccount := `{"id": "ca_123", "type": "UpsAccount"}`
+	paymentMethods := `{"id": "summary_123", "primary_payment_method": {"id": "pm_123", "object": "CreditCard"}}`
+
+	tests := []struct {
+		name string
+		body string
+		call func(ctx context.Context, client *Client) error
+	}{
+		{"UpdateCarrierAccount", carrierAccount, func(ctx context.Context, client *Client) error {
+			_, err := client.UpdateCarrierAccountWithContext(ctx, &CarrierAccount{ID: "ca_123"})
+			return err
+		}},
+		{"UpdateUpsCarrierAccount", upsAccount, func(ctx context.Context, client *Client) error {
+			_, err := client.UpdateUpsCarrierAccountWithContext(ctx, "ca_123", &UpsCarrierAccountUpdateParameters{})
+			return err
+		}},
+		{"DeletePaymentMethod", paymentMethods, func(ctx context.Context, client *Client) error {
+			return client.DeletePaymentMethodWithContext(ctx, PrimaryPaymentMethodPriority)
+		}},
+		{"FundWallet", paymentMethods, func(ctx context.Context, client *Client) error {
+			return client.FundWalletWithContext(ctx, "2000", PrimaryPaymentMethodPriority)
+		}},
+	}
+
+	for _, test := range tests {
+		c.Run(test.name, func() {
+			assert, require := c.Assert(), c.Require()
+
+			var requests int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				atomic.AddInt32(&requests, 1)
+				_, _ = w.Write([]byte(test.body))
+			}))
+			defer server.Close()
+
+			baseURL, err := url.Parse(server.URL + "/v2/")
+			require.NoError(err)
+			client := &Client{APIKey: "key", BaseURL: baseURL}
+
+			require.NoError(test.call(context.Background(), client))
+			assert.Equal(int32(2), atomic.LoadInt32(&requests))
+
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+			atomic.StoreInt32(&requests, 0)
+
+			require.ErrorIs(test.call(ctx, client), context.Canceled)
+			assert.Zero(atomic.LoadInt32(&requests), "request sent with a canceled context")
+		})
+	}
 }
 
 func (c *ClientTests) TestHooks() {

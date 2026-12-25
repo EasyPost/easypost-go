@@ -1,5 +1,7 @@
 package easypost
 
+import "context"
+
 type PaymentMethodPriority int64
 
 const (
@@ -67,8 +69,8 @@ func (c *Client) getPaymentMethodEndpoint(object *PaymentMethodObject) (out stri
 }
 
 // getPaymentMethodByPriority returns the PaymentMethodObject associated with the given PaymentMethodPriority.
-func (c *Client) getPaymentMethodByPriority(priority PaymentMethodPriority) (out *PaymentMethodObject, err error) {
-	paymentMethods, err := c.RetrievePaymentMethods()
+func (c *Client) getPaymentMethodByPriority(ctx context.Context, priority PaymentMethodPriority) (out *PaymentMethodObject, err error) {
+	paymentMethods, err := c.RetrievePaymentMethodsWithContext(ctx)
 	if err != nil {
 		return out, err
 	}

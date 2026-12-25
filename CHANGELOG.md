@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Next Release
+
+- Fixes `UpdateCarrierAccountWithContext`, `UpdateUpsCarrierAccountWithContext`, `DeletePaymentMethodWithContext` and `FundWalletWithContext` ignoring the context for the lookup request they make first
+
 ## v6.1.2 (2026-12-10)
 
 - Fixes `DeletePaymentMethod` and `FundWallet` panicking with a nil pointer dereference instead of returning the error when the payment method lookup fails

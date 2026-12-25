@@ -246,7 +246,7 @@ func (c *Client) UpdateCarrierAccount(in *CarrierAccount) (out *CarrierAccount, 
 // UpdateCarrierAccountWithContext performs the same operation as UpdateCarrierAccount, but allows specifying a context that can interrupt the request.
 // Users cannot update UPS accounts with this function, must use UpdateUpsCarrierAccount. An error will be returned if the user tries to update a UPS account with this function.
 func (c *Client) UpdateCarrierAccountWithContext(ctx context.Context, in *CarrierAccount) (out *CarrierAccount, err error) {
-	account, err := c.GetCarrierAccount(in.ID)
+	account, err := c.GetCarrierAccountWithContext(ctx, in.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -272,7 +272,7 @@ func (c *Client) UpdateUpsCarrierAccount(id string, in *UpsCarrierAccountUpdateP
 // UpdateUpsCarrierAccountWithContext performs the same operation as UpdateUpsCarrierAccount, but allows specifying a context that can interrupt the request.
 // Users cannot update non-UPS accounts with this function, must use UpdateCarrierAccount. An error will be returned if the user tries to update a non-UPS account with this function.
 func (c *Client) UpdateUpsCarrierAccountWithContext(ctx context.Context, id string, in *UpsCarrierAccountUpdateParameters) (out *CarrierAccount, err error) {
-	account, err := c.GetCarrierAccount(id)
+	account, err := c.GetCarrierAccountWithContext(ctx, id)
 	if err != nil {
 		return nil, err
 	}
