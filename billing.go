@@ -13,7 +13,7 @@ func (c *Client) DeletePaymentMethod(priority PaymentMethodPriority) (err error)
 // DeletePaymentMethodWithContext performs the same as DeletePaymentMethod, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) DeletePaymentMethodWithContext(ctx context.Context, priority PaymentMethodPriority) (err error) {
-	paymentMethodObject, err := c.getPaymentMethodByPriority(priority)
+	paymentMethodObject, err := c.getPaymentMethodByPriority(ctx, priority)
 	if err != nil {
 		return err
 	}
@@ -32,7 +32,7 @@ func (c *Client) FundWallet(amount string, priority PaymentMethodPriority) (err 
 // FundWalletWithContext performs the same as FundWallet, but
 // allows specifying a context that can interrupt the request.
 func (c *Client) FundWalletWithContext(ctx context.Context, amount string, priority PaymentMethodPriority) (err error) {
-	paymentMethod, err := c.getPaymentMethodByPriority(priority)
+	paymentMethod, err := c.getPaymentMethodByPriority(ctx, priority)
 	if err != nil {
 		return err
 	}
